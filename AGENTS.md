@@ -26,3 +26,17 @@
 - `.github/workflows/hexlet-check.yml` генерируется Хекслетом: не удалять, не переименовывать, не редактировать.
 - Не коммитить: `node_modules/`, `dist/`, `backend/dist/`, `PLAN.md` (личный черновик).
 - Сгенерированные файлы (OpenAPI, SDK) не править руками — только регенерировать.
+
+## Agent skills
+
+### Issue tracker
+
+Issues отслеживаются в GitHub Issues через `gh` CLI. См. `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Стандартные triage-метки: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. См. `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` в корне + `docs/adr/`. См. `docs/agents/domain.md`.
