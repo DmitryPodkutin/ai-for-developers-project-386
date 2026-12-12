@@ -12,7 +12,7 @@ body {
 }
 
 .app-header {
-  height: 56px;
+  min-height: 56px;
   border-bottom: 1px solid var(--mantine-color-gray-2);
   background: rgba(248, 250, 252, 0.85);
 }
@@ -40,7 +40,7 @@ body {
 }
 
 .hero-title {
-  font-size: 56px;
+  font-size: clamp(40px, 8vw, 56px);
   letter-spacing: -0.03em;
 }
 
