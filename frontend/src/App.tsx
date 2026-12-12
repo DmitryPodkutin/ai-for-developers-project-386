@@ -1,9 +1,17 @@
-import { Container, Title } from '@mantine/core'
+import { Route, Routes } from 'react-router'
+import { Layout } from './components/Layout'
+import { BookPage } from './pages/BookPage'
+import { EventsPage } from './pages/EventsPage'
+import { HomePage } from './pages/HomePage'
 
 export default function App() {
   return (
-    <Container size="sm" py="xl">
-      <Title order={1}>Запись на звонок</Title>
-    </Container>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="book" element={<BookPage />} />
+        <Route path="events" element={<EventsPage />} />
+      </Route>
+    </Routes>
   )
 }
