@@ -1,0 +1,20 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+hooks {
+  ["pre-commit"] {
+    steps {
+      // Те же проверки, что и `mise run check` в CI
+      ["mise-check"] {
+        check = "mise run check"
+      }
+      ["typos"] = Builtins.typos
+    }
+  }
+  ["commit-msg"] {
+    steps {
+      // Conventional Commits: feat:, fix:, chore: и т.д.
+      ["conventional-commit"] = Builtins.check_conventional_commit
+    }
+  }
+}

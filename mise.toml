@@ -1,0 +1,77 @@
+[tools]
+hk = "latest"
+jactionlint = "latest"
+node = "26"
+pitchfork = "latest"
+shellcheck = "latest"
+typos = "latest"
+
+[settings]
+experimental = true
+
+[env]
+NODE_ENV = "development"
+
+# --- Задачи ---
+
+[tasks.install]
+description = "Установить зависимости backend и frontend"
+run = """
+npm --prefix backend install
+npm --prefix frontend install
+"""
+
+[tasks."dev:backend"]
+description = "Запустить backend в dev-режиме (порт 3000)"
+run = "npm --prefix backend run dev"
+
+[tasks."dev:frontend"]
+description = "Запустить frontend в dev-режиме (порт 5173)"
+run = "npm --prefix frontend run dev"
+
+[tasks.build]
+description = "Собрать backend и frontend"
+run = """
+npm --prefix backend run build
+npm --prefix frontend run build
+"""
+
+[tasks.check]
+description = "Все проверки: линтер, типы, тесты, репозиторий"
+depends = ["check:lint", "check:types", "check:test", "check:repo"]
+
+[tasks."check:lint"]
+description = "Oxlint для backend и frontend"
+run = """
+npm --prefix backend run lint
+npm --prefix frontend run lint
+"""
+
+[tasks."check:types"]
+description = "Проверка типов tsc"
+run = """
+npm --prefix backend run typecheck
+npm --prefix frontend run typecheck
+"""
+
+[tasks."check:test"]
+description = "Дымовые тесты Vitest"
+run = """
+npm --prefix backend run test
+npm --prefix frontend run test
+"""
+
+[tasks."check:repo"]
+description = "Проверки репозитория: workflows (jactionlint), орфография (typos)"
+run = """
+jactionlint
+typos
+"""
+
+# --- Daemons (mise experimental, pitchfork) ---
+
+[daemons.backend]
+run = "npm --prefix backend run dev"
+
+[daemons.frontend]
+run = "npm --prefix frontend run dev"
