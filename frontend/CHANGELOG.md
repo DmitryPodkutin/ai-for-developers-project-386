@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/DmitryPodkutin/ai-for-developers-project-386/compare/frontend-v1.0.0...frontend-v1.1.0) (2026-12-13)
+
+
+### Features
+
+* e2e-сценарий гостя, проверка генерации в CI и правила AGENTS.md ([1e16970](https://github.com/DmitryPodkutin/ai-for-developers-project-386/commit/1e1697087508ab2e40158d32b08c1aec41238d4e))
+
 ## 1.0.0 (2026-12-13)
 
 
