@@ -16,7 +16,7 @@ import {
 } from '@mantine/core'
 import { eventTypesCreate, eventTypesDelete, eventTypesList, eventTypesUpdate } from '../api'
 import type { EventType } from '../api'
-import '../api/configure'
+import '../api-client'
 
 type EventTypesState =
   | { status: 'loading' }
