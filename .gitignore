@@ -20,6 +20,9 @@ e2e/playwright-report/
 
 # Учебный черновик плана
 PLAN.md
+
+# Проектная конфигурация MCP с данными сессии (шаблон — opencode.json.example)
+opencode.json
 backend/.gradle/
 backend/.kotlin/
 
