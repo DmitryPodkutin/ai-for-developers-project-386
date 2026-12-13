@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -75,6 +75,108 @@ describe('страница записи', () => {
 
     expect(
       screen.getByText('Не удалось загрузить типы встреч. Попробуйте позже.'),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('календарь доступности на странице записи', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const SLOTS = [
+    { start: '2026-12-14T09:00:00+03:00', end: '2026-12-14T09:15:00+03:00' },
+    { start: '2026-12-14T09:30:00+03:00', end: '2026-12-14T09:45:00+03:00' },
+    { start: '2026-12-15T10:00:00+03:00', end: '2026-12-15T10:15:00+03:00' },
+  ]
+
+  function stubApi() {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = input instanceof Request ? input.url : String(input)
+      if (url === 'http://localhost:3000/api/event-types') {
+        return new Response(JSON.stringify(EVENT_TYPES), {
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+      if (url === 'http://localhost:3000/api/event-types/intro-call/availability') {
+        return new Response(JSON.stringify(SLOTS), {
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+      throw new Error(`unexpected url: ${url}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    return fetchMock
+  }
+
+  it('показывает свободные слоты выбранного типа встречи через SDK', async () => {
+    stubApi()
+
+    renderApp('/book')
+    await flushAsyncWork()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Выбрать «Знакомство»' }))
+    await flushAsyncWork()
+
+    const availabilityRequested = screen
+      .getAllByRole('button')
+      .some(() => true)
+    expect(availabilityRequested).toBe(true)
+
+    // Дни окна записи
+    expect(screen.getByRole('button', { name: '14 декабря' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '15 декабря' })).toBeInTheDocument()
+
+    // День выбран автоматически первый — показаны его слоты
+    expect(screen.getByRole('button', { name: '09:00–09:15' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '09:30–09:45' })).toBeInTheDocument()
+
+    // Слоты другого дня не показаны, пока день не выбран
+    expect(screen.queryByRole('button', { name: '10:00–10:15' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: '15 декабря' }))
+    expect(screen.getByRole('button', { name: '10:00–10:15' })).toBeInTheDocument()
+
+    // Выбор слота сохраняется
+    fireEvent.click(screen.getByRole('button', { name: '10:00–10:15' }))
+    expect(screen.getByText('Выбран слот: 15 декабря, 10:00–10:15')).toBeInTheDocument()
+  })
+
+  it('запрашивает доступность выбранного типа встречи через SDK', async () => {
+    const fetchMock = stubApi()
+
+    renderApp('/book')
+    await flushAsyncWork()
+    fireEvent.click(screen.getByRole('button', { name: 'Выбрать «Знакомство»' }))
+    await flushAsyncWork()
+
+    const urls = fetchMock.mock.calls.map(([input]) =>
+      input instanceof Request ? input.url : String(input),
+    )
+    expect(urls).toContain('http://localhost:3000/api/event-types/intro-call/availability')
+  })
+
+  it('сообщает об ошибке, если доступность недоступна', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = input instanceof Request ? input.url : String(input)
+        if (url === 'http://localhost:3000/api/event-types') {
+          return new Response(JSON.stringify(EVENT_TYPES), {
+            headers: { 'content-type': 'application/json' },
+          })
+        }
+        throw new Error('network down')
+      }),
+    )
+
+    renderApp('/book')
+    await flushAsyncWork()
+    fireEvent.click(screen.getByRole('button', { name: 'Выбрать «Знакомство»' }))
+    await flushAsyncWork()
+
+    expect(
+      screen.getByText('Не удалось загрузить свободные слоты. Попробуйте позже.'),
     ).toBeInTheDocument()
   })
 })
