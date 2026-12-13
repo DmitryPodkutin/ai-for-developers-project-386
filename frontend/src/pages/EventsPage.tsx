@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Badge, Card, Container, Stack, Text, Title } from '@mantine/core'
 import { meetingsList } from '../api'
 import type { UpcomingMeeting } from '../api'
-import '../api/configure'
+import '../api-client'
 
 type MeetingsState =
   | { status: 'loading' }
