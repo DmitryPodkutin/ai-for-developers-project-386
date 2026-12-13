@@ -134,7 +134,7 @@ export function registerEventTypesRoutes(app: FastifyInstance, store = createEve
       return reply.status(400).send({ message: parsed.join("; ") });
     }
     const eventType = store.create(parsed);
-    return reply.status(201).send(eventType);
+    return reply.status(200).send(eventType);
   });
 
   app.put("/api/event-types/:id", async (request, reply) => {
