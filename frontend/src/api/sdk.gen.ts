@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AvailabilityListData, AvailabilityListResponses, EventTypesCreateData, EventTypesCreateResponses, EventTypesDeleteData, EventTypesDeleteResponses, EventTypesListData, EventTypesListResponses, EventTypesUpdateData, EventTypesUpdateResponses } from './types.gen';
+import type { AvailabilityListData, AvailabilityListResponses, BookingsCreateData, BookingsCreateErrors, BookingsCreateResponses, EventTypesCreateData, EventTypesCreateResponses, EventTypesDeleteData, EventTypesDeleteResponses, EventTypesListData, EventTypesListResponses, EventTypesUpdateData, EventTypesUpdateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -68,3 +68,19 @@ export const eventTypesUpdate = <ThrowOnError extends boolean = false>(options: 
  * 404, если тип не найден.
  */
 export const availabilityList = <ThrowOnError extends boolean = false>(options: Options<AvailabilityListData, ThrowOnError>): RequestResult<AvailabilityListResponses, unknown, ThrowOnError> => (options.client ?? client).get<AvailabilityListResponses, unknown, ThrowOnError>({ url: '/api/event-types/{id}/availability', ...options });
+
+/**
+ * Создать Бронирование: Гость занимает выбранный Слот
+ * под Тип встречи, вводя имя и email.
+ * 404, если тип не найден; 400, если данные Гостя или Слот некорректны
+ * (вне окна записи или рабочих часов); 409, если время уже занято
+ * другой Встречей — интервалы Встреч не пересекаются.
+ */
+export const bookingsCreate = <ThrowOnError extends boolean = false>(options: Options<BookingsCreateData, ThrowOnError>): RequestResult<BookingsCreateResponses, BookingsCreateErrors, ThrowOnError> => (options.client ?? client).post<BookingsCreateResponses, BookingsCreateErrors, ThrowOnError>({
+    url: '/api/event-types/{id}/bookings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

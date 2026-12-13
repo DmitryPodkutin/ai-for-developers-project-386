@@ -15,6 +15,29 @@ export type ApiError = {
 };
 
 /**
+ * Данные для создания Бронирования: Гость занимает Слот
+ * под Тип встречи, представясь именем и email.
+ */
+export type BookingCreate = {
+    /**
+     * Имя Гостя. Обязательное, непустое.
+     */
+    guestName: string;
+    /**
+     * Email Гостя для связи. Обязательное.
+     */
+    guestEmail: string;
+    /**
+     * Начало Слота, ISO 8601 с таймзоной.
+     */
+    start: string;
+    /**
+     * Конец Слота, ISO 8601 с таймзоной.
+     */
+    end: string;
+};
+
+/**
  * Тип встречи — шаблон звонка, который задаёт Владелец:
  * название, описание и длительность в минутах.
  */
@@ -59,6 +82,37 @@ export type EventTypeCreate = {
  * Данные для изменения Типа встречи.
  */
 export type EventTypeUpdate = EventTypeCreate;
+
+/**
+ * Встреча — результат Бронирования: забронированный интервал
+ * времени под Тип встречи, на который записался Гость.
+ */
+export type Meeting = {
+    /**
+     * Идентификатор встречи.
+     */
+    id: string;
+    /**
+     * Тип встречи, под который забронирован Слот.
+     */
+    eventTypeId: string;
+    /**
+     * Имя Гостя, создавшего Бронирование.
+     */
+    guestName: string;
+    /**
+     * Email Гостя.
+     */
+    guestEmail: string;
+    /**
+     * Начало Встречи, ISO 8601 с таймзоной.
+     */
+    start: string;
+    /**
+     * Конец Встречи, ISO 8601 с таймзоной.
+     */
+    end: string;
+};
 
 /**
  * Слот — свободный интервал времени, доступный для Бронирования.
@@ -183,3 +237,38 @@ export type AvailabilityListResponses = {
 };
 
 export type AvailabilityListResponse = AvailabilityListResponses[keyof AvailabilityListResponses];
+
+export type BookingsCreateData = {
+    body: BookingCreate;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/event-types/{id}/bookings';
+};
+
+export type BookingsCreateErrors = {
+    /**
+     * The server could not understand the request due to invalid syntax.
+     */
+    400: ApiError;
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: ApiError;
+    /**
+     * The request conflicts with the current state of the server.
+     */
+    409: ApiError;
+};
+
+export type BookingsCreateError = BookingsCreateErrors[keyof BookingsCreateErrors];
+
+export type BookingsCreateResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: Meeting;
+};
+
+export type BookingsCreateResponse = BookingsCreateResponses[keyof BookingsCreateResponses];

@@ -121,6 +121,52 @@ paths:
                     items:
                       $ref: '#/components/schemas/Slot'
                   - $ref: '#/components/schemas/ApiError'
+  /api/event-types/{id}/bookings:
+    post:
+      operationId: Bookings_create
+      description: |-
+        Создать Бронирование: Гость занимает выбранный Слот
+        под Тип встречи, вводя имя и email.
+        404, если тип не найден; 400, если данные Гостя или Слот некорректны
+        (вне окна записи или рабочих часов); 409, если время уже занято
+        другой Встречей — интервалы Встреч не пересекаются.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meeting'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingCreate'
 components:
   schemas:
     ApiError:
@@ -132,6 +178,31 @@ components:
           type: string
           description: Сообщение об ошибке для человека.
       description: 'Понятная ошибка API: что не так и почему.'
+    BookingCreate:
+      type: object
+      required:
+        - guestName
+        - guestEmail
+        - start
+        - end
+      properties:
+        guestName:
+          type: string
+          minLength: 1
+          description: Имя Гостя. Обязательное, непустое.
+        guestEmail:
+          type: string
+          pattern: ^[^\s@]+@[^\s@]+\.[^\s@]+$
+          description: Email Гостя для связи. Обязательное.
+        start:
+          type: string
+          description: Начало Слота, ISO 8601 с таймзоной.
+        end:
+          type: string
+          description: Конец Слота, ISO 8601 с таймзоной.
+      description: |-
+        Данные для создания Бронирования: Гость занимает Слот
+        под Тип встречи, представясь именем и email.
     EventType:
       type: object
       required:
@@ -182,6 +253,37 @@ components:
       allOf:
         - $ref: '#/components/schemas/EventTypeCreate'
       description: Данные для изменения Типа встречи.
+    Meeting:
+      type: object
+      required:
+        - id
+        - eventTypeId
+        - guestName
+        - guestEmail
+        - start
+        - end
+      properties:
+        id:
+          type: string
+          description: Идентификатор встречи.
+        eventTypeId:
+          type: string
+          description: Тип встречи, под который забронирован Слот.
+        guestName:
+          type: string
+          description: Имя Гостя, создавшего Бронирование.
+        guestEmail:
+          type: string
+          description: Email Гостя.
+        start:
+          type: string
+          description: Начало Встречи, ISO 8601 с таймзоной.
+        end:
+          type: string
+          description: Конец Встречи, ISO 8601 с таймзоной.
+      description: |-
+        Встреча — результат Бронирования: забронированный интервал
+        времени под Тип встречи, на который записался Гость.
     Slot:
       type: object
       required:
