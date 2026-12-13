@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import { registerEventTypesRoutes } from "./routes/event-types.js";
 
 export function buildApp() {
   const app = Fastify({
@@ -8,6 +9,8 @@ export function buildApp() {
   app.get("/api/health", async () => {
     return { status: "ok" };
   });
+
+  registerEventTypesRoutes(app);
 
   return app;
 }
