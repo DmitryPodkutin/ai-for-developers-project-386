@@ -1,0 +1,59 @@
+openapi: 3.0.0
+info:
+  title: Календарь звонков
+  description: |-
+    Контракт API «Календаря звонков».
+
+    Термины — из GLOSSARY.md проекта:
+    Владелец, Гость, Тип встречи, Слот, Бронирование, Встреча.
+  version: 0.0.0
+tags: []
+paths:
+  /api/event-types:
+    get:
+      operationId: EventTypes_list
+      description: |-
+        Список всех типов встреч.
+
+        Доступен и Владельцу, и Гостю: гость по нему выбирает формат звонка.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventType'
+components:
+  schemas:
+    EventType:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - durationMinutes
+      properties:
+        id:
+          type: string
+          description: Идентификатор типа встречи.
+          readOnly: true
+        title:
+          type: string
+          description: Название типа встречи.
+        description:
+          type: string
+          description: Описание типа встречи.
+        durationMinutes:
+          type: integer
+          format: int32
+          description: Длительность встречи этого типа в минутах.
+      description: |-
+        Тип встречи — шаблон звонка, который задаёт Владелец:
+        название, описание и длительность в минутах.
+servers:
+  - url: http://localhost:3000
+    description: Локальный dev-сервер
+    variables: {}
