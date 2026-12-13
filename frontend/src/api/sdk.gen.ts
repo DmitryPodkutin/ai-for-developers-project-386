@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AvailabilityListData, AvailabilityListResponses, BookingsCreateData, BookingsCreateErrors, BookingsCreateResponses, EventTypesCreateData, EventTypesCreateResponses, EventTypesDeleteData, EventTypesDeleteResponses, EventTypesListData, EventTypesListResponses, EventTypesUpdateData, EventTypesUpdateResponses } from './types.gen';
+import type { AvailabilityListData, AvailabilityListResponses, BookingsCreateData, BookingsCreateErrors, BookingsCreateResponses, EventTypesCreateData, EventTypesCreateResponses, EventTypesDeleteData, EventTypesDeleteResponses, EventTypesListData, EventTypesListResponses, EventTypesUpdateData, EventTypesUpdateResponses, MeetingsListData, MeetingsListResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -84,3 +84,11 @@ export const bookingsCreate = <ThrowOnError extends boolean = false>(options: Op
         ...options.headers
     }
 });
+
+/**
+ * Предстоящие Встречи всех типов для Владельца.
+ *
+ * Только Встречи, которые ещё не закончились (от текущего момента
+ * Europe/Moscow), отсортированные по возрастанию начала.
+ */
+export const meetingsList = <ThrowOnError extends boolean = false>(options?: Options<MeetingsListData, ThrowOnError>): RequestResult<MeetingsListResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MeetingsListResponses, unknown, ThrowOnError>({ url: '/api/meetings', ...options });

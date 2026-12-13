@@ -130,6 +130,21 @@ export type Slot = {
 };
 
 /**
+ * Предстоящая Встреча в списке Владельца: Встреча с информацией
+ * о Типе встречи, под который она забронирована.
+ */
+export type UpcomingMeeting = Meeting & {
+    /**
+     * Название Типа встречи.
+     */
+    eventTypeTitle: string;
+    /**
+     * Длительность Типа встречи в минутах.
+     */
+    eventTypeDurationMinutes: number;
+};
+
+/**
  * Тип встречи — шаблон звонка, который задаёт Владелец:
  * название, описание и длительность в минутах.
  */
@@ -272,3 +287,19 @@ export type BookingsCreateResponses = {
 };
 
 export type BookingsCreateResponse = BookingsCreateResponses[keyof BookingsCreateResponses];
+
+export type MeetingsListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/meetings';
+};
+
+export type MeetingsListResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<UpcomingMeeting>;
+};
+
+export type MeetingsListResponse = MeetingsListResponses[keyof MeetingsListResponses];
