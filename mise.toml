@@ -15,10 +15,19 @@ NODE_ENV = "development"
 # --- Задачи ---
 
 [tasks.install]
-description = "Установить зависимости backend и frontend"
+description = "Установить зависимости backend, frontend и contract"
 run = """
 npm --prefix backend install
 npm --prefix frontend install
+npm --prefix contract install
+"""
+
+[tasks."contract:generate"]
+description = "Регенерировать OpenAPI из TypeSpec и клиентский SDK для фронтенда"
+run = """
+npm --prefix contract run compile
+npm --prefix contract run sdk
+rm -rf contract/tsp-output
 """
 
 [tasks."dev:backend"]

@@ -12,6 +12,7 @@
     "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {
+    "@hey-api/client-fetch": "^0.13.1",
     "@mantine/core": "^9.9.1",
     "@mantine/dates": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
