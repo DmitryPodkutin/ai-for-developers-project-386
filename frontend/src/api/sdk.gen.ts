@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { EventTypesCreateData, EventTypesCreateResponses, EventTypesDeleteData, EventTypesDeleteResponses, EventTypesListData, EventTypesListResponses, EventTypesUpdateData, EventTypesUpdateResponses } from './types.gen';
+import type { AvailabilityListData, AvailabilityListResponses, EventTypesCreateData, EventTypesCreateResponses, EventTypesDeleteData, EventTypesDeleteResponses, EventTypesListData, EventTypesListResponses, EventTypesUpdateData, EventTypesUpdateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -61,3 +61,10 @@ export const eventTypesUpdate = <ThrowOnError extends boolean = false>(options: 
         ...options.headers
     }
 });
+
+/**
+ * Свободные Слоты выбранного Типа встречи на окно записи:
+ * 14 календарных дней с завтрашнего дня, рабочие часы 09:00–18:00 Europe/Moscow.
+ * 404, если тип не найден.
+ */
+export const availabilityList = <ThrowOnError extends boolean = false>(options: Options<AvailabilityListData, ThrowOnError>): RequestResult<AvailabilityListResponses, unknown, ThrowOnError> => (options.client ?? client).get<AvailabilityListResponses, unknown, ThrowOnError>({ url: '/api/event-types/{id}/availability', ...options });

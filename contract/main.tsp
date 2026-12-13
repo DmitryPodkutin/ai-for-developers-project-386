@@ -73,6 +73,22 @@ model EventTypeCreate {
 model EventTypeUpdate extends EventTypeCreate {}
 
 /**
+ * Слот — свободный интервал времени, доступный для Бронирования.
+ * Даты в ISO 8601 с таймзоной Europe/Moscow.
+ */
+model Slot {
+  /**
+   * Начало слота, ISO 8601 с таймзоной.
+   */
+  start: string;
+
+  /**
+   * Конец слота, ISO 8601 с таймзоной.
+   */
+  end: string;
+}
+
+/**
  * Понятная ошибка API: что не так и почему.
  */
 model ApiError {
@@ -120,4 +136,15 @@ interface EventTypes {
   @delete
   @route("/event-types/{id}")
   delete(@path id: string): void | ApiError;
+}
+
+interface Availability {
+  /**
+   * Свободные Слоты выбранного Типа встречи на окно записи:
+   * 14 календарных дней с завтрашнего дня, рабочие часы 09:00–18:00 Europe/Moscow.
+   * 404, если тип не найден.
+   */
+  @get
+  @route("/event-types/{id}/availability")
+  list(@path id: string): Slot[] | ApiError;
 }

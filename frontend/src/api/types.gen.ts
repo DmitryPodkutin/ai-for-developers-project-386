@@ -61,6 +61,21 @@ export type EventTypeCreate = {
 export type EventTypeUpdate = EventTypeCreate;
 
 /**
+ * Слот — свободный интервал времени, доступный для Бронирования.
+ * Даты в ISO 8601 с таймзоной Europe/Moscow.
+ */
+export type Slot = {
+    /**
+     * Начало слота, ISO 8601 с таймзоной.
+     */
+    start: string;
+    /**
+     * Конец слота, ISO 8601 с таймзоной.
+     */
+    end: string;
+};
+
+/**
  * Тип встречи — шаблон звонка, который задаёт Владелец:
  * название, описание и длительность в минутах.
  */
@@ -150,3 +165,21 @@ export type EventTypesUpdateResponses = {
 };
 
 export type EventTypesUpdateResponse = EventTypesUpdateResponses[keyof EventTypesUpdateResponses];
+
+export type AvailabilityListData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/event-types/{id}/availability';
+};
+
+export type AvailabilityListResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<Slot> | ApiError;
+};
+
+export type AvailabilityListResponse = AvailabilityListResponses[keyof AvailabilityListResponses];

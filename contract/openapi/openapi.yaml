@@ -97,6 +97,30 @@ paths:
                 $ref: '#/components/schemas/ApiError'
         '204':
           description: 'There is no content to send for this request, but the headers may be useful. '
+  /api/event-types/{id}/availability:
+    get:
+      operationId: Availability_list
+      description: |-
+        Свободные Слоты выбранного Типа встречи на окно записи:
+        14 календарных дней с завтрашнего дня, рабочие часы 09:00–18:00 Europe/Moscow.
+        404, если тип не найден.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - type: array
+                    items:
+                      $ref: '#/components/schemas/Slot'
+                  - $ref: '#/components/schemas/ApiError'
 components:
   schemas:
     ApiError:
@@ -158,6 +182,21 @@ components:
       allOf:
         - $ref: '#/components/schemas/EventTypeCreate'
       description: Данные для изменения Типа встречи.
+    Slot:
+      type: object
+      required:
+        - start
+        - end
+      properties:
+        start:
+          type: string
+          description: Начало слота, ISO 8601 с таймзоной.
+        end:
+          type: string
+          description: Конец слота, ISO 8601 с таймзоной.
+      description: |-
+        Слот — свободный интервал времени, доступный для Бронирования.
+        Даты в ISO 8601 с таймзоной Europe/Moscow.
 servers:
   - url: http://localhost:3000
     description: Локальный dev-сервер
