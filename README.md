@@ -65,20 +65,17 @@ docker run --rm -p 8080:8080 -e PORT=8080 calendar-calls
 
 Приложение опубликовано на Render (бесплатный тариф, Docker-образ из репозитория, запуск по `PORT`):
 
-- Публичная ссылка: (добавляется после деплоя)
+- Публичная ссылка: https://ai-for-developers-project-386-10h2.onrender.com
 
 Бесплатный сервис Render засыпает после 15 минут без запросов, поэтому первый запрос после паузы отвечает дольше обычного.
 
-### Подключение Render MCP для opencode
+### Управление деплоем через Render API
 
-Конфигурация MCP хранится в проектном файле `opencode.json` (в Git не попадает, данные OAuth-сессии хранятся локально). Шаблон без секретов — `opencode.json.example`:
+Render MCP (`https://mcp.render.com/mcp`) с opencode несовместим: его OAuth-сервер не поддерживает dynamic client registration, поэтому подключение падает. Вместо MCP используется REST API Render с API-ключом:
 
-```bash
-cp opencode.json.example opencode.json
-opencode   # при первом обращении к инструментам Render MCP откроется вход по OAuth
-```
-
-Через этот MCP агент создаёт сервис в Render, выкатывает образ и проверяет, что приложение отвечает.
+1. Создай ключ в Render: Account Settings → API Keys.
+2. Сохрани его локально вне Git: `printf '%s' 'rnd_...' > ~/.render-api-key && chmod 600 ~/.render-api-key`.
+3. Агент вызывает `curl https://api.render.com/v1/...` с заголовком `Authorization: Bearer $(cat ~/.render-api-key)` — так он создаёт сервисы, следит за сборкой и деплоем.
 
 
 <!-- Добавьте запись asciinema — именно это смотрит работодатель -->
