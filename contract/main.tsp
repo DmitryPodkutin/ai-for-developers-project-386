@@ -178,6 +178,25 @@ model ApiError {
   message: string;
 }
 
+/**
+ * Состояние здоровья сервиса.
+ */
+model HealthStatus {
+  /**
+   * Сервис жив и отвечает.
+   */
+  status: string;
+}
+
+interface Health {
+  /**
+   * Проверка здоровья сервиса: жив ли бекенд.
+   */
+  @get
+  @route("/health")
+  check(): HealthStatus;
+}
+
 interface EventTypes {
   /**
    * Список всех типов встреч.
@@ -195,7 +214,15 @@ interface EventTypes {
    */
   @post
   @route("/event-types")
-  create(...EventTypeCreate): EventType;
+  create(...EventTypeCreate): {
+      @statusCode
+      _: "201";
+
+      /**
+       * Тип встречи создан.
+       */
+      ...EventType;
+    };
 
   /**
    * Изменить Тип встречи.

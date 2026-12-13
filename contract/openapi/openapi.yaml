@@ -34,8 +34,8 @@ paths:
         Действие Владельца: задать новый формат звонка.
       parameters: []
       responses:
-        '200':
-          description: The request has succeeded.
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
           content:
             application/json:
               schema:
@@ -167,6 +167,18 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/BookingCreate'
+  /api/health:
+    get:
+      operationId: Health_check
+      description: 'Проверка здоровья сервиса: жив ли бекенд.'
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
   /api/meetings:
     get:
       operationId: Meetings_list
@@ -271,6 +283,15 @@ components:
       allOf:
         - $ref: '#/components/schemas/EventTypeCreate'
       description: Данные для изменения Типа встречи.
+    HealthStatus:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          description: Сервис жив и отвечает.
+      description: Состояние здоровья сервиса.
     Meeting:
       type: object
       required:

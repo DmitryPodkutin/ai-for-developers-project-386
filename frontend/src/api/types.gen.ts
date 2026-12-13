@@ -84,6 +84,16 @@ export type EventTypeCreate = {
 export type EventTypeUpdate = EventTypeCreate;
 
 /**
+ * Состояние здоровья сервиса.
+ */
+export type HealthStatus = {
+    /**
+     * Сервис жив и отвечает.
+     */
+    status: string;
+};
+
+/**
  * Встреча — результат Бронирования: забронированный интервал
  * времени под Тип встречи, на который записался Гость.
  */
@@ -188,9 +198,9 @@ export type EventTypesCreateData = {
 
 export type EventTypesCreateResponses = {
     /**
-     * The request has succeeded.
+     * The request has succeeded and a new resource has been created as a result.
      */
-    200: EventType;
+    201: EventType;
 };
 
 export type EventTypesCreateResponse = EventTypesCreateResponses[keyof EventTypesCreateResponses];
@@ -287,6 +297,22 @@ export type BookingsCreateResponses = {
 };
 
 export type BookingsCreateResponse = BookingsCreateResponses[keyof BookingsCreateResponses];
+
+export type HealthCheckData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/health';
+};
+
+export type HealthCheckResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: HealthStatus;
+};
+
+export type HealthCheckResponse = HealthCheckResponses[keyof HealthCheckResponses];
 
 export type MeetingsListData = {
     body?: never;

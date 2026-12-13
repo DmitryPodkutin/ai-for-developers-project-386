@@ -9,6 +9,19 @@ const VALID_EVENT_TYPE_INPUT = {
 };
 
 describe("соответствие контракту: /api/event-types", () => {
+  it("GET /api/health отвечает по схеме контракта", async () => {
+    const app = buildApp();
+    const res = await app.inject({ method: "GET", url: "/api/health" });
+
+    await assertResponseMatchesContract({
+      method: "get",
+      path: "/api/health",
+      status: res.statusCode,
+      body: res.json(),
+    });
+    await app.close();
+  });
+
   it("GET возвращает список типов встреч по схеме контракта", async () => {
     const app = buildApp();
     const res = await app.inject({ method: "GET", url: "/api/event-types" });
