@@ -18,3 +18,5 @@ backend/dist/
 PLAN.md
 backend/.gradle/
 backend/.kotlin/
+
+.claude
