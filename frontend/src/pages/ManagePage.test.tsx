@@ -54,7 +54,7 @@ function createStatefulFetchMock() {
     if (request.method === 'POST') {
       const created = { id: 'new-id', ...JSON.parse(request.body!) }
       eventTypes.push(created)
-      return jsonResponse(created, 201)
+      return jsonResponse(created, 200)
     }
     if (request.method === 'PUT') {
       const id = request.url.split('/').pop()!

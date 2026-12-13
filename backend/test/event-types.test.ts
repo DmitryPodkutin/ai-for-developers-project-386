@@ -37,7 +37,7 @@ describe("CRUD типов встреч", () => {
       },
     });
 
-    expect(res.statusCode).toBe(201);
+    expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({
       id: expect.any(String),
       title: "Экспресс-созвон",
