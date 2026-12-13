@@ -170,22 +170,23 @@ export function registerBookingsRoutes(
     }
 
     /**
-     * Слот обязан попадать в окно записи и рабочие часы:
-     * он должен совпадать с одним из вычисленных свободных слотов.
+     * Слот проверяется только против ПРАВИЛ доступности (окно записи,
+     * рабочие часы, сетка стартов) — без учёта существующих Встреч.
+     * Занятость проверяется отдельно конфликтом интервалов (409),
+     * поэтому валидный, но занятый слот не превращается в 400 «вне окна».
      */
-    const checkSlotInsideWindow = (): BookingFailure | null => {
-      const available = computeAvailableSlots(eventType.durationMinutes, {
+    const checkSlotAgainstRules = (): BookingFailure | null => {
+      const slotsByRules = computeAvailableSlots(eventType.durationMinutes, {
         now: options.now,
-        bookings: bookings.bookedIntervals(),
       });
-      const matchesSlot = available.some(
+      const matchesSlot = slotsByRules.some(
         (slot) =>
           new Date(slot.start).getTime() === startMs && new Date(slot.end).getTime() === endMs,
       );
       if (matchesSlot) {
         return null;
       }
-      const insideWorkingHours = available.some(
+      const insideWorkingHours = slotsByRules.some(
         (slot) => new Date(slot.start).getTime() <= startMs && new Date(slot.end).getTime() >= endMs,
       );
       if (insideWorkingHours) {
@@ -200,7 +201,7 @@ export function registerBookingsRoutes(
       };
     };
 
-    const result = await bookings.create(id, input, checkSlotInsideWindow);
+    const result = await bookings.create(id, input, checkSlotAgainstRules);
     if ("meeting" in result) {
       return reply.status(201).send(result.meeting);
     }

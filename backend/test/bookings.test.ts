@@ -100,6 +100,27 @@ describe("POST /api/event-types/:id/bookings", () => {
     await app.close();
   });
 
+  it("занятый, но сеточный слот отклоняется с 409, а не с 400 «вне окна»", async () => {
+    const app = buildTestApp();
+    // deep-dive: 60 минут, 10:00–11:00
+    await book(app, "deep-dive", {
+      ...GUEST,
+      start: "2026-12-14T10:00:00+03:00",
+      end: "2026-12-14T11:00:00+03:00",
+    });
+    // deep-dive: 60 минут, 10:30–11:30 — сетка и длительность корректны, время занято
+    const res = await book(app, "deep-dive", {
+      ...GUEST,
+      start: "2026-12-14T10:30:00+03:00",
+      end: "2026-12-14T11:30:00+03:00",
+    });
+
+    expect(res.statusCode).toBe(409);
+    const body = res.json();
+    expect(body.message).toContain("уже занято");
+    await app.close();
+  });
+
   it("допускает стыковку «конец = начало» двух Встреч", async () => {
     const app = buildTestApp();
     const first = await book(app, "deep-dive", {
