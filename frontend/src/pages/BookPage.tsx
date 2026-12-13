@@ -13,7 +13,7 @@ import {
 } from '@mantine/core'
 import { availabilityList, bookingsCreate, eventTypesList } from '../api'
 import type { EventType, Meeting, Slot } from '../api'
-import '../api/configure'
+import '../api-client'
 
 type EventTypesState =
   | { status: 'loading' }

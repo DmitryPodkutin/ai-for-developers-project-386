@@ -3,6 +3,10 @@ node_modules/
 dist/
 backend/dist/
 
+# Playwright артефакты
+e2e/test-results/
+e2e/playwright-report/
+
 # mise / hk состояние
 .mise/
 *.log

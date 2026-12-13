@@ -8,14 +8,16 @@
 - `mise daemons start|stop|status|logs` — dev-серверы: backend `:3000`, frontend `:5173`.
 - `mise run dev:backend` / `mise run dev:frontend` — запуск вручную.
 - `mise run build` — сборка обоих приложений.
-- `mise run check` — **все проверки** (oxlint, tsc, vitest, jactionlint, typos). Обязательна перед завершением любой задачи; CI запускает ту же команду.
+- `mise run check` — **все проверки** (oxlint, tsc, vitest, Playwright e2e, jactionlint, typos). Обязательна перед завершением любой задачи; CI запускает ту же команду.
 
-Отдельные проверки: `check:lint`, `check:types`, `check:test`, `check:repo`.
+Отдельные проверки: `check:lint`, `check:types`, `check:test`, `check:e2e`, `check:repo`.
+- `mise run e2e:browsers` — установить браузеры Playwright (нужен один раз, повторный запуск — no-op).
 
 ## Устройство
 
 - `backend/` — Fastify-приложение; `src/app.ts` собирает инстанс (для тестов через `app.inject`), `src/server.ts` запускает сервер. Health: `GET /api/health`.
 - `frontend/` — Vite + React + Mantine; `/api` проксируется на backend в dev-режиме.
+- `e2e/` — Playwright e2e-тесты на настоящем приложении: `check:e2e` сначала собирает (`build`), затем Playwright webServer поднимает backend (`node backend/dist/server.js`, :3000) и frontend (`vite preview`, :4173). Подмены ответов API нет.
 - `mise.toml` — версии инструментов, задачи, daemons. `hk.pkl` — git-хуки (pre-commit = `mise run check` + typos).
 - Спецификация API будет в TypeSpec: контракт → OpenAPI → SDK для фронтенда (обязательная часть проекта).
 
@@ -45,10 +47,11 @@
 ## Правила
 
 - **Коммиты — Conventional Commits** (`feat:`, `fix:`, `chore:`, `docs:` и т. д.); проверяется хуком commit-msg.
+- **Коммит реализации ссылается на тикет**, который он закрывает: `feat: запись на свободный слот (#12)`. GitHub превращает номер в ссылку — по истории видно, какой коммит какую задачу делал.
 - Никогда не добавлять атрибуции ИИ-ассистентов в коммиты и PR (`Co-Authored-By: ...`, `Generated with ...`).
 - `.github/workflows/hexlet-check.yml` генерируется Хекслетом: не удалять, не переименовывать, не редактировать.
 - Не коммитить: `node_modules/`, `dist/`, `backend/dist/`, `PLAN.md` (личный черновик).
-- Сгенерированные файлы (OpenAPI, SDK) не править руками — только регенерировать.
+- Сгенерированные файлы не править руками — только регенерировать (`mise run contract:generate`). Генерируемые пути: `contract/openapi/` (OpenAPI из TypeSpec) и `frontend/src/api/` (клиентский SDK). CI повторяет генерацию и падает при расхождении.
 
 ## Agent skills
 

@@ -23,4 +23,5 @@ jobs:
         with:
           install: true
       - run: mise run install
+      - run: mise run e2e:browsers
       - run: mise run check
