@@ -62,6 +62,22 @@ describe('страница записи', () => {
     expect(requestedUrl).toBe('http://localhost:3000/api/event-types')
   })
 
+  it('сообщает, когда типов встреч нет', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify([]), {
+          headers: { 'content-type': 'application/json' },
+        }),
+      ),
+    )
+
+    renderApp('/book')
+    await flushAsyncWork()
+
+    expect(screen.getByText('Пока нет доступных видов звонков. Загляните позже.')).toBeInTheDocument()
+  })
+
   it('сообщает об ошибке, если API недоступен', async () => {
     vi.stubGlobal(
       'fetch',
