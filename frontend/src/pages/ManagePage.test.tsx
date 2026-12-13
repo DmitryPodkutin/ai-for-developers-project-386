@@ -1,31 +1,7 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MantineProvider } from '@mantine/core'
-import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import App from '../App'
-
-const EVENT_TYPES = [
-  {
-    id: 'intro-call',
-    title: 'Знакомство',
-    description: 'Короткий звонок, чтобы познакомиться.',
-    durationMinutes: 15,
-  },
-  {
-    id: 'consultation',
-    title: 'Консультация',
-    description: 'Разбор вашей задачи.',
-    durationMinutes: 30,
-  },
-]
-
-function jsonResponse(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  })
-}
+import { EVENT_TYPES, flushAsyncWork, jsonResponse, renderApp } from '../test/support'
 
 interface RecordedRequest {
   url: string
@@ -91,22 +67,6 @@ function findCall(calls: RecordedRequest[], method: string, url: string) {
   return calls.find((call) => call.method === method && call.url === url)
 }
 
-function renderApp(path = '/manage') {
-  return render(
-    <MantineProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
-    </MantineProvider>,
-  )
-}
-
-async function flushAsyncWork() {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 50))
-  })
-}
-
 describe('страница админки типов встреч', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -115,7 +75,7 @@ describe('страница админки типов встреч', () => {
   it('показывает типы встреч, полученные через SDK из API', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(EVENT_TYPES)))
 
-    renderApp()
+    renderApp('/manage')
     await flushAsyncWork()
 
     expect(screen.getByRole('heading', { name: 'Знакомство' })).toBeInTheDocument()
@@ -127,7 +87,7 @@ describe('страница админки типов встреч', () => {
     const { fetchMock, calls } = createStatefulFetchMock()
     vi.stubGlobal('fetch', fetchMock)
 
-    renderApp()
+    renderApp('/manage')
     await flushAsyncWork()
 
     await userEvent.click(screen.getByRole('button', { name: 'Добавить тип встречи' }))
@@ -151,7 +111,7 @@ describe('страница админки типов встреч', () => {
     const { fetchMock, calls } = createStatefulFetchMock()
     vi.stubGlobal('fetch', fetchMock)
 
-    renderApp()
+    renderApp('/manage')
     await flushAsyncWork()
 
     const card = screen.getByRole('heading', { name: 'Знакомство' }).closest('article')!
@@ -174,7 +134,7 @@ describe('страница админки типов встреч', () => {
     const { fetchMock, calls } = createStatefulFetchMock()
     vi.stubGlobal('fetch', fetchMock)
 
-    renderApp()
+    renderApp('/manage')
     await flushAsyncWork()
 
     const card = screen.getByRole('heading', { name: 'Знакомство' }).closest('article')!
@@ -199,7 +159,7 @@ describe('страница админки типов встреч', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
 
-    renderApp()
+    renderApp('/manage')
     await flushAsyncWork()
 
     await userEvent.click(screen.getByRole('button', { name: 'Добавить тип встречи' }))

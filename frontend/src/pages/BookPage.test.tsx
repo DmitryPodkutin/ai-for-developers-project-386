@@ -1,39 +1,6 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
-import { MantineProvider } from '@mantine/core'
-import { MemoryRouter } from 'react-router'
+import { fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import App from '../App'
-
-const EVENT_TYPES = [
-  {
-    id: 'intro-call',
-    title: 'Знакомство',
-    description: 'Короткий звонок, чтобы познакомиться.',
-    durationMinutes: 15,
-  },
-  {
-    id: 'consultation',
-    title: 'Консультация',
-    description: 'Разбор вашей задачи.',
-    durationMinutes: 30,
-  },
-]
-
-function renderApp(path = '/book') {
-  return render(
-    <MantineProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
-    </MantineProvider>,
-  )
-}
-
-async function flushAsyncWork() {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 50))
-  })
-}
+import { EVENT_TYPES, flushAsyncWork, renderApp } from '../test/support'
 
 describe('страница записи', () => {
   afterEach(() => {
@@ -133,11 +100,6 @@ describe('календарь доступности на странице зап
 
     fireEvent.click(screen.getByRole('button', { name: 'Выбрать «Знакомство»' }))
     await flushAsyncWork()
-
-    const availabilityRequested = screen
-      .getAllByRole('button')
-      .some(() => true)
-    expect(availabilityRequested).toBe(true)
 
     // Дни окна записи
     expect(screen.getByRole('button', { name: '14 декабря' })).toBeInTheDocument()

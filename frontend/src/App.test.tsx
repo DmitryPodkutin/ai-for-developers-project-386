@@ -1,19 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MantineProvider } from '@mantine/core'
-import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
-import App from './App'
-
-function renderApp(path = '/') {
-  return render(
-    <MantineProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
-    </MantineProvider>,
-  )
-}
+import { renderApp } from './test/support'
 
 describe('главная страница', () => {
   it('рассказывает про сервис и показывает, что доступно сейчас', () => {

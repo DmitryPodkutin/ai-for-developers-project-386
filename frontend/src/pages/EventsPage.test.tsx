@@ -1,8 +1,6 @@
-import { act, render, screen } from '@testing-library/react'
-import { MantineProvider } from '@mantine/core'
-import { MemoryRouter } from 'react-router'
+import { screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import App from '../App'
+import { flushAsyncWork, jsonResponse, renderApp } from '../test/support'
 
 const MEETINGS = [
   {
@@ -27,29 +25,6 @@ const MEETINGS = [
   },
 ]
 
-function jsonResponse(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  })
-}
-
-function renderApp(path = '/events') {
-  return render(
-    <MantineProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <App />
-      </MemoryRouter>
-    </MantineProvider>,
-  )
-}
-
-async function flushAsyncWork() {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 50))
-  })
-}
-
 describe('страница предстоящих событий', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -63,7 +38,7 @@ describe('страница предстоящих событий', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
 
-    renderApp()
+    renderApp('/events')
     await flushAsyncWork()
 
     expect(fetchMock).toHaveBeenCalled()
@@ -77,7 +52,7 @@ describe('страница предстоящих событий', () => {
   it('показывает дату и время встречи по Europe/Moscow', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(MEETINGS)))
 
-    renderApp()
+    renderApp('/events')
     await flushAsyncWork()
 
     expect(screen.getByText('14 декабря 2026 г.')).toBeInTheDocument()
@@ -89,7 +64,7 @@ describe('страница предстоящих событий', () => {
   it('показывает длительность типа встречи', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse(MEETINGS)))
 
-    renderApp()
+    renderApp('/events')
     await flushAsyncWork()
 
     expect(screen.getByText('15 минут')).toBeInTheDocument()
@@ -99,7 +74,7 @@ describe('страница предстоящих событий', () => {
   it('сообщает об отсутствии встреч, когда список пуст', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse([])))
 
-    renderApp()
+    renderApp('/events')
     await flushAsyncWork()
 
     expect(screen.getByText(/Нет предстоящих событий/)).toBeInTheDocument()
@@ -108,7 +83,7 @@ describe('страница предстоящих событий', () => {
   it('показывает сообщение об ошибке, если API недоступен', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ message: 'fail' }, 500)))
 
-    renderApp()
+    renderApp('/events')
     await flushAsyncWork()
 
     expect(screen.getByText(/Не удалось загрузить/)).toBeInTheDocument()

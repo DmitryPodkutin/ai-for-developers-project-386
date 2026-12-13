@@ -13,9 +13,7 @@ import {
 } from '@mantine/core'
 import { availabilityList, bookingsCreate, eventTypesList } from '../api'
 import type { EventType, Meeting, Slot } from '../api'
-import { client } from '../api/client.gen'
-
-client.setConfig({ baseUrl: globalThis.location?.origin ?? 'http://localhost:3000' })
+import '../api/configure'
 
 type EventTypesState =
   | { status: 'loading' }

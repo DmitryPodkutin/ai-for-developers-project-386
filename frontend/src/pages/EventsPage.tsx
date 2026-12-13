@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react'
 import { Badge, Card, Container, Stack, Text, Title } from '@mantine/core'
 import { meetingsList } from '../api'
 import type { UpcomingMeeting } from '../api'
-import { client } from '../api/client.gen'
-
-client.setConfig({ baseUrl: globalThis.location?.origin ?? 'http://localhost:3000' })
+import '../api/configure'
 
 type MeetingsState =
   | { status: 'loading' }
