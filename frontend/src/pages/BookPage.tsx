@@ -8,10 +8,11 @@ import {
   SimpleGrid,
   Stack,
   Text,
+  TextInput,
   Title,
 } from '@mantine/core'
-import { availabilityList, eventTypesList } from '../api'
-import type { EventType, Slot } from '../api'
+import { availabilityList, bookingsCreate, eventTypesList } from '../api'
+import type { EventType, Meeting, Slot } from '../api'
 import { client } from '../api/client.gen'
 
 client.setConfig({ baseUrl: globalThis.location?.origin ?? 'http://localhost:3000' })
@@ -50,6 +51,11 @@ export function BookPage() {
   const [slotsState, setSlotsState] = useState<SlotsState>({ status: 'idle' })
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null)
+  const [guestName, setGuestName] = useState('')
+  const [guestEmail, setGuestEmail] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [conflictMessage, setConflictMessage] = useState<string | null>(null)
+  const [bookedMeeting, setBookedMeeting] = useState<Meeting | null>(null)
 
   useEffect(() => {
     eventTypesList().then((response) => {
@@ -61,10 +67,7 @@ export function BookPage() {
     })
   }, [])
 
-  const chooseEventType = (eventType: EventType) => {
-    setSelectedType(eventType)
-    setSelectedSlot(null)
-    setSelectedDay(null)
+  const loadSlots = (eventType: EventType) => {
     setSlotsState({ status: 'loading' })
 
     availabilityList({ path: { id: eventType.id } }).then((response) => {
@@ -77,6 +80,48 @@ export function BookPage() {
       setSlotsState({ status: 'success', slots })
       setSelectedDay(slots[0] !== undefined ? dayKey(slots[0]) : null)
     })
+  }
+
+  const chooseEventType = (eventType: EventType) => {
+    setSelectedType(eventType)
+    setSelectedSlot(null)
+    setSelectedDay(null)
+    setBookedMeeting(null)
+    setConflictMessage(null)
+    loadSlots(eventType)
+  }
+
+  const submitBooking = async () => {
+    if (selectedType === null || selectedSlot === null) {
+      return
+    }
+    setIsSubmitting(true)
+    setConflictMessage(null)
+
+    const response = await bookingsCreate({
+      path: { id: selectedType.id },
+      body: {
+        guestName,
+        guestEmail,
+        start: selectedSlot.start,
+        end: selectedSlot.end,
+      },
+    })
+    setIsSubmitting(false)
+
+    if (response.data) {
+      setBookedMeeting(response.data)
+      return
+    }
+
+    if (response.response?.status === 409) {
+      setConflictMessage('Это время уже заняли. Выберите другой слот.')
+      setSelectedSlot(null)
+      loadSlots(selectedType)
+      return
+    }
+
+    setConflictMessage('Не удалось забронировать. Попробуйте ещё раз.')
   }
 
   const days = useMemo(() => {
@@ -201,6 +246,52 @@ export function BookPage() {
               Выбран слот: {dayLabel(dayKey(selectedSlot))}, {slotTime(selectedSlot)}
             </Text>
           )}
+          {conflictMessage !== null && (
+            <Text c="red">{conflictMessage}</Text>
+          )}
+          {selectedSlot !== null && (
+            <Card withBorder padding="lg" mt="md">
+              <Title order={3} size="h5" mb="md">
+                Подтвердите бронирование
+              </Title>
+              <Stack gap="sm">
+                <TextInput
+                  id="booking-guest-name"
+                  label="Ваше имя"
+                  placeholder="Мария Иванова"
+                  value={guestName}
+                  onChange={(event) => setGuestName(event.currentTarget.value)}
+                  required
+                />
+                <TextInput
+                  id="booking-guest-email"
+                  label="Email"
+                  placeholder="maria@example.com"
+                  value={guestEmail}
+                  onChange={(event) => setGuestEmail(event.currentTarget.value)}
+                  required
+                />
+                <Button onClick={submitBooking} loading={isSubmitting}>
+                  Забронировать
+                </Button>
+              </Stack>
+            </Card>
+          )}
+        </Stack>
+      )}
+
+      {bookedMeeting !== null && selectedType !== null && (
+        <Stack mt="xl" gap="sm">
+          <Title order={2} size="h3">
+            Встреча забронирована
+          </Title>
+          <Text>Формат: {selectedType.title}</Text>
+          <Text>
+            {dayLabel(dayKey(bookedMeeting))}, {slotTime(bookedMeeting)}
+          </Text>
+          <Text c="dimmed">
+            Мы отправим подтверждение на {bookedMeeting.guestEmail}.
+          </Text>
         </Stack>
       )}
     </Container>

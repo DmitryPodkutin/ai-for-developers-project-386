@@ -196,3 +196,133 @@ describe('календарь доступности на странице зап
     ).toBeInTheDocument()
   })
 })
+
+describe('форма подтверждения бронирования', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const SLOTS = [
+    { start: '2026-12-14T09:00:00+03:00', end: '2026-12-14T09:15:00+03:00' },
+    { start: '2026-12-14T09:30:00+03:00', end: '2026-12-14T09:45:00+03:00' },
+  ]
+
+  const MEETING = {
+    id: 'meeting-1',
+    eventTypeId: 'intro-call',
+    guestName: 'Мария Иванова',
+    guestEmail: 'maria@example.com',
+    start: '2026-12-14T09:00:00+03:00',
+    end: '2026-12-14T09:15:00+03:00',
+  }
+
+  async function selectSlot(fetchMock: ReturnType<typeof vi.fn>) {
+    renderApp('/book')
+    await flushAsyncWork()
+    fireEvent.click(screen.getByRole('button', { name: 'Выбрать «Знакомство»' }))
+    await flushAsyncWork()
+    fireEvent.click(screen.getByRole('button', { name: '09:00–09:15' }))
+    return fetchMock
+  }
+
+  function stubApi(bookingResponse: () => Response) {
+    const bookingBodies: string[] = []
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input)
+      if (url === 'http://localhost:3000/api/event-types') {
+        return new Response(JSON.stringify(EVENT_TYPES), {
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+      if (url === 'http://localhost:3000/api/event-types/intro-call/availability') {
+        return new Response(JSON.stringify(SLOTS), {
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+      if (url === 'http://localhost:3000/api/event-types/intro-call/bookings') {
+        if (input instanceof Request) {
+          bookingBodies.push(await input.text())
+        } else {
+          bookingBodies.push(String(init?.body ?? ''))
+        }
+        return bookingResponse()
+      }
+      throw new Error(`unexpected url: ${url}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    return { fetchMock, bookingBodies }
+  }
+
+  it('показывает форму подтверждения после выбора слота', async () => {
+    const { fetchMock } = stubApi(() => new Response(JSON.stringify(MEETING), { status: 201 }))
+    await selectSlot(fetchMock)
+
+    expect(screen.getByLabelText(/Ваше имя/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/Email/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Забронировать' })).toBeInTheDocument()
+  })
+
+  it('создаёт бронирование через SDK и показывает экран успеха', async () => {
+    const { fetchMock, bookingBodies } = stubApi(
+      () =>
+        new Response(JSON.stringify(MEETING), {
+          status: 201,
+          headers: { 'content-type': 'application/json' },
+        }),
+    )
+    await selectSlot(fetchMock)
+
+    fireEvent.change(screen.getByLabelText(/Ваше имя/), {
+      target: { value: 'Мария Иванова' },
+    })
+    fireEvent.change(screen.getByLabelText(/Email/), {
+      target: { value: 'maria@example.com' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Забронировать' }))
+    await flushAsyncWork()
+
+    expect(bookingBodies.length).toBe(1)
+    const body = JSON.parse(bookingBodies[0])
+    expect(body).toEqual({
+      guestName: 'Мария Иванова',
+      guestEmail: 'maria@example.com',
+      start: '2026-12-14T09:00:00+03:00',
+      end: '2026-12-14T09:15:00+03:00',
+    })
+
+    expect(screen.getByRole('heading', { name: 'Встреча забронирована' })).toBeInTheDocument()
+    expect(screen.getByText('Формат: Знакомство')).toBeInTheDocument()
+    expect(screen.getByText('14 декабря, 09:00–09:15')).toBeInTheDocument()
+    expect(screen.getByText(/мы отправим подтверждение на maria@example.com/i)).toBeInTheDocument()
+  })
+
+  it('показывает понятное сообщение при конфликте и обновляет доступность', async () => {
+    const { fetchMock } = stubApi(() =>
+      new Response(JSON.stringify({ message: 'Это время уже занято' }), {
+        status: 409,
+        headers: { 'content-type': 'application/json' },
+      }),
+    )
+    await selectSlot(fetchMock)
+
+    fireEvent.change(screen.getByLabelText(/Ваше имя/), {
+      target: { value: 'Мария Иванова' },
+    })
+    fireEvent.change(screen.getByLabelText(/Email/), {
+      target: { value: 'maria@example.com' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Забронировать' }))
+    await flushAsyncWork()
+
+    expect(
+      screen.getByText('Это время уже заняли. Выберите другой слот.'),
+    ).toBeInTheDocument()
+    // доступность перезагружена
+    const availabilityCalls = fetchMock.mock.calls.filter(([input]) =>
+      String(input instanceof Request ? input.url : input).endsWith(
+        '/api/event-types/intro-call/availability',
+      ),
+    )
+    expect(availabilityCalls.length).toBe(2)
+  })
+})
