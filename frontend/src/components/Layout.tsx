@@ -5,6 +5,7 @@ import { Logo } from './Logo'
 const NAV_ITEMS = [
   { to: '/book', label: 'Записаться' },
   { to: '/events', label: 'Предстоящие события' },
+  { to: '/manage', label: 'Админка' },
 ]
 
 export function Layout() {
