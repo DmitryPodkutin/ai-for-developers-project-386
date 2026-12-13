@@ -9,6 +9,8 @@
  * последний старт выбран так, чтобы Слот закончился к 18:00.
  */
 
+import { overlaps } from "./intervals.js";
+
 export interface Slot {
   start: string;
   end: string;
@@ -50,19 +52,14 @@ function moscowMidnight(year: number, month: number, day: number): number {
   return Date.UTC(year, month - 1, day) - MOSCOW_OFFSET_MINUTES * 60_000;
 }
 
-function formatDateTime(timestamp: number, offsetMinutes: number): string {
-  const shifted = new Date(timestamp + offsetMinutes * 60_000);
+function formatDateTime(timestamp: number): string {
+  const shifted = new Date(timestamp + MOSCOW_OFFSET_MINUTES * 60_000);
   const iso = shifted.toISOString();
-  const offset = `${offsetMinutes >= 0 ? "+" : "-"}${String(Math.trunc(Math.abs(offsetMinutes) / 60)).padStart(2, "0")}:${String(Math.abs(offsetMinutes) % 60).padStart(2, "0")}`;
-  return `${iso.replace(".000Z", offset)}`;
+  return `${iso.replace(".000Z", "+03:00")}`;
 }
 
 function formatSlotTime(dayTimestamp: number, minutesFromMidnight: number): string {
-  return formatDateTime(dayTimestamp + minutesFromMidnight * 60_000, MOSCOW_OFFSET_MINUTES);
-}
-
-function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: number): boolean {
-  return aStart < bEnd && bStart < aEnd;
+  return formatDateTime(dayTimestamp + minutesFromMidnight * 60_000);
 }
 
 export interface ComputeSlotsOptions {
@@ -73,8 +70,8 @@ export interface ComputeSlotsOptions {
   now?: () => Date;
 
   /**
-   * Существующие Бронирования, которые вычитаются из окна записи.
-   * Сейчас бронирований нет, но структура вычисления уже учитывает их.
+   * Существующие Встречи, которые вычитаются из окна записи:
+   * забронированное время недоступно для новых Бронирований.
    */
   bookings?: BookedInterval[];
 }

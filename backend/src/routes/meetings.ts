@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import type { ClockOptions } from "../clock.js";
 import type { EventTypeStore } from "./event-types.js";
 import type { BookingStore, Meeting } from "./bookings.js";
 
@@ -9,13 +10,6 @@ import type { BookingStore, Meeting } from "./bookings.js";
 export interface UpcomingMeeting extends Meeting {
   eventTypeTitle: string;
   eventTypeDurationMinutes: number;
-}
-
-export interface MeetingsOptions {
-  /**
-   * Текущий момент времени; инжектится в тестах.
-   */
-  now?: () => Date;
 }
 
 /**
@@ -34,7 +28,7 @@ export function registerMeetingsRoutes(
   app: FastifyInstance,
   eventTypes: EventTypeStore,
   bookings: BookingStore,
-  options: MeetingsOptions = {},
+  options: ClockOptions = {},
 ) {
   app.get("/api/meetings", () => {
     const now = options.now ?? ((): Date => new Date());

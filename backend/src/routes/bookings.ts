@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type { EventTypeStore } from "./event-types.js";
-import { computeAvailableSlots, type BookedInterval } from "../availability.js";
+import { computeAvailableSlots } from "../availability.js";
+import { overlaps } from "../intervals.js";
+import type { ClockOptions } from "../clock.js";
 
 /**
  * Встреча — результат Бронирования: забронированный интервал
@@ -23,20 +25,12 @@ export interface BookingInput {
   end: string;
 }
 
-export interface BookingResult {
-  meeting: Meeting;
-}
-
 export interface BookingFailure {
   status: 400 | 409;
   message: string;
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: number): boolean {
-  return aStart < bEnd && bStart < aEnd;
-}
 
 /**
  * Валидация данных Бронирования: имя и email Гостя обязательны,
@@ -83,7 +77,7 @@ export function createBookingStore() {
       return meetings;
     },
 
-    bookedIntervals(): BookedInterval[] {
+    bookedIntervals(): { start: string; end: string }[] {
       return meetings.map((meeting) => ({ start: meeting.start, end: meeting.end }));
     },
 
@@ -108,7 +102,7 @@ export function createBookingStore() {
       eventTypeId: string,
       input: BookingInput,
       validate: () => BookingFailure | null,
-    ): Promise<BookingResult | BookingFailure> {
+    ): Promise<Meeting | BookingFailure> {
       const run = tail.then(async () => {
         const failure =
           this.hasConflict(input.start, input.end)
@@ -120,7 +114,7 @@ export function createBookingStore() {
 
         const meeting: Meeting = { id: randomUUID(), eventTypeId, ...input };
         meetings.push(meeting);
-        return { meeting } satisfies BookingResult;
+        return meeting;
       });
       // держим цепочку живой даже при отказе одного запроса
       tail = run.then(
@@ -134,18 +128,11 @@ export function createBookingStore() {
 
 export type BookingStore = ReturnType<typeof createBookingStore>;
 
-export interface BookingsOptions {
-  /**
-   * Текущий момент времени; инжектится в тестах.
-   */
-  now?: () => Date;
-}
-
 export function registerBookingsRoutes(
   app: FastifyInstance,
   eventTypes: EventTypeStore,
   bookings: BookingStore,
-  options: BookingsOptions = {},
+  options: ClockOptions = {},
 ) {
   app.post("/api/event-types/:id/bookings", async (request, reply) => {
     const { id } = request.params as { id: string };
@@ -202,8 +189,8 @@ export function registerBookingsRoutes(
     };
 
     const result = await bookings.create(id, input, checkSlotAgainstRules);
-    if ("meeting" in result) {
-      return reply.status(201).send(result.meeting);
+    if ("id" in result) {
+      return reply.status(201).send(result);
     }
     return reply.status(result.status).send({ message: result.message });
   });
