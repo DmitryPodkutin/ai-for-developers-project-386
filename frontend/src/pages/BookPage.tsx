@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Badge, Card, Container, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import { Badge, Card, Container, Loader, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { eventTypesList } from '../api'
 import type { EventType } from '../api'
 import { client } from '../api/client.gen'
@@ -29,14 +29,37 @@ export function BookPage() {
       <Title order={1} mb="md">
         Запись на звонок
       </Title>
-      {state.status === 'loading' && <Text c="dimmed">Загружаем типы встреч…</Text>}
+      <Text c="dimmed" mb="xl">
+        Выберите формат звонка — дальше покажем свободное время.
+      </Text>
+      {state.status === 'loading' && (
+        <Stack align="center" py="xl">
+          <Loader size="lg" />
+          <Text c="dimmed">Загружаем типы встреч…</Text>
+        </Stack>
+      )}
       {state.status === 'error' && (
         <Text c="red">Не удалось загрузить типы встреч. Попробуйте позже.</Text>
       )}
-      {state.status === 'success' && (
+      {state.status === 'success' && state.eventTypes.length === 0 && (
+        <Text c="dimmed">Пока нет доступных видов звонков. Загляните позже.</Text>
+      )}
+      {state.status === 'success' && state.eventTypes.length > 0 && (
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
           {state.eventTypes.map((eventType) => (
-            <Card key={eventType.id} withBorder radius="md" padding="lg" shadow="sm">
+            <Card
+              key={eventType.id}
+              withBorder
+              radius="md"
+              padding="lg"
+              shadow="sm"
+              style={{ transition: 'transform 120ms ease' }}
+              styles={{
+                root: {
+                  '&:hover': { transform: 'translateY(-2px)', boxShadow: 'var(--mantine-shadow-md)' },
+                },
+              }}
+            >
               <Stack gap="xs">
                 <Title order={2} size="h4">
                   {eventType.title}
