@@ -153,6 +153,22 @@ model Meeting {
 }
 
 /**
+ * Предстоящая Встреча в списке Владельца: Встреча с информацией
+ * о Типе встречи, под который она забронирована.
+ */
+model UpcomingMeeting extends Meeting {
+  /**
+   * Название Типа встречи.
+   */
+  eventTypeTitle: string;
+
+  /**
+   * Длительность Типа встречи в минутах.
+   */
+  eventTypeDurationMinutes: int32;
+}
+
+/**
  * Понятная ошибка API: что не так и почему.
  */
 model ApiError {
@@ -211,6 +227,18 @@ interface Availability {
   @get
   @route("/event-types/{id}/availability")
   list(@path id: string): Slot[] | ApiError;
+}
+
+interface Meetings {
+  /**
+   * Предстоящие Встречи всех типов для Владельца.
+   *
+   * Только Встречи, которые ещё не закончились (от текущего момента
+   * Europe/Moscow), отсортированные по возрастанию начала.
+   */
+  @get
+  @route("/meetings")
+  list(): UpcomingMeeting[];
 }
 
 interface Bookings {

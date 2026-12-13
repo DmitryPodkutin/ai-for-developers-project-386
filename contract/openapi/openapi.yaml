@@ -167,6 +167,24 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/BookingCreate'
+  /api/meetings:
+    get:
+      operationId: Meetings_list
+      description: |-
+        Предстоящие Встречи всех типов для Владельца.
+
+        Только Встречи, которые ещё не закончились (от текущего момента
+        Europe/Moscow), отсортированные по возрастанию начала.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UpcomingMeeting'
 components:
   schemas:
     ApiError:
@@ -299,6 +317,24 @@ components:
       description: |-
         Слот — свободный интервал времени, доступный для Бронирования.
         Даты в ISO 8601 с таймзоной Europe/Moscow.
+    UpcomingMeeting:
+      type: object
+      required:
+        - eventTypeTitle
+        - eventTypeDurationMinutes
+      properties:
+        eventTypeTitle:
+          type: string
+          description: Название Типа встречи.
+        eventTypeDurationMinutes:
+          type: integer
+          format: int32
+          description: Длительность Типа встречи в минутах.
+      allOf:
+        - $ref: '#/components/schemas/Meeting'
+      description: |-
+        Предстоящая Встреча в списке Владельца: Встреча с информацией
+        о Типе встречи, под который она забронирована.
 servers:
   - url: http://localhost:3000
     description: Локальный dev-сервер
