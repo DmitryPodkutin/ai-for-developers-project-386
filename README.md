@@ -78,7 +78,11 @@ Render MCP (`https://mcp.render.com/mcp`) с opencode несовместим: е
 3. Агент вызывает `curl https://api.render.com/v1/...` с заголовком `Authorization: Bearer $(cat ~/.render-api-key)` — так он создаёт сервисы, следит за сборкой и деплоем.
 
 
-<!-- Добавьте запись asciinema — именно это смотрит работодатель -->
+## Демонстрация
+
+Запись asciinema — установка, проверки (`mise run check`), запуск dev-сервера и бронирование слота через API:
+
+[![asciicast](https://asciinema.org/a/hlVtQaOoyyCkuR48.svg)](https://asciinema.org/a/hlVtQaOoyyCkuR48)
 
 ---
 
