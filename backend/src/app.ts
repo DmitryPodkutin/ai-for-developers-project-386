@@ -1,7 +1,7 @@
 import Fastify from "fastify";
-import { createEventTypeStore } from "./routes/event-types.js";
+import { createEventTypeStore, registerEventTypesRoutes } from "./routes/event-types.js";
 import { registerAvailabilityRoutes, type AvailabilityOptions } from "./routes/availability.js";
-import { registerEventTypesRoutes } from "./routes/event-types.js";
+import { createBookingStore, registerBookingsRoutes } from "./routes/bookings.js";
 
 export function buildApp(availabilityOptions: AvailabilityOptions = {}) {
   const app = Fastify({
@@ -13,8 +13,10 @@ export function buildApp(availabilityOptions: AvailabilityOptions = {}) {
   });
 
   const eventTypes = createEventTypeStore();
+  const bookings = createBookingStore();
   registerEventTypesRoutes(app, eventTypes);
-  registerAvailabilityRoutes(app, eventTypes, availabilityOptions);
+  registerAvailabilityRoutes(app, eventTypes, bookings, availabilityOptions);
+  registerBookingsRoutes(app, eventTypes, bookings, availabilityOptions);
 
   return app;
 }

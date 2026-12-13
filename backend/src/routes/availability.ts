@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { computeAvailableSlots } from "../availability.js";
 import type { EventTypeStore } from "./event-types.js";
+import type { BookingStore } from "./bookings.js";
 
 export interface AvailabilityOptions {
   /**
@@ -12,6 +13,7 @@ export interface AvailabilityOptions {
 export function registerAvailabilityRoutes(
   app: FastifyInstance,
   store: EventTypeStore,
+  bookings: BookingStore,
   options: AvailabilityOptions = {},
 ) {
   app.get("/api/event-types/:id/availability", async (request, reply) => {
@@ -21,8 +23,10 @@ export function registerAvailabilityRoutes(
       return reply.status(404).send({ message: `Тип встречи ${id} не найден` });
     }
 
-    // Бронирований пока нет; когда появятся, они будут переданы сюда
-    // и вычтены из окна записи внутри computeAvailableSlots.
-    return computeAvailableSlots(eventType.durationMinutes, { now: options.now });
+    // Забронированные Встречи (всех типов) вычитаются из окна записи.
+    return computeAvailableSlots(eventType.durationMinutes, {
+      now: options.now,
+      bookings: bookings.bookedIntervals(),
+    });
   });
 }
