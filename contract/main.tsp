@@ -45,6 +45,43 @@ model EventType {
   durationMinutes: int32;
 }
 
+/**
+ * Данные для создания Типа встречи.
+ */
+model EventTypeCreate {
+  /**
+   * Название типа встречи. Обязательное, непустое.
+   */
+  @minLength(1)
+  title: string;
+
+  /**
+   * Описание типа встречи.
+   */
+  description: string;
+
+  /**
+   * Длительность встречи этого типа в минутах. Целое, не меньше минуты.
+   */
+  @minValue(1)
+  durationMinutes: int32;
+}
+
+/**
+ * Данные для изменения Типа встречи.
+ */
+model EventTypeUpdate extends EventTypeCreate {}
+
+/**
+ * Понятная ошибка API: что не так и почему.
+ */
+model ApiError {
+  /**
+   * Сообщение об ошибке для человека.
+   */
+  message: string;
+}
+
 interface EventTypes {
   /**
    * Список всех типов встреч.
@@ -54,4 +91,33 @@ interface EventTypes {
   @get
   @route("/event-types")
   list(): EventType[];
+
+  /**
+   * Создать Тип встречи.
+   *
+   * Действие Владельца: задать новый формат звонка.
+   */
+  @post
+  @route("/event-types")
+  create(...EventTypeCreate): EventType;
+
+  /**
+   * Изменить Тип встречи.
+   *
+   * Действие Владельца: поправить название, описание или длительность
+   * без пересоздания. 404, если тип не найден.
+   */
+  @put
+  @route("/event-types/{id}")
+  update(@path id: string, ...EventTypeUpdate): EventType | ApiError;
+
+  /**
+   * Удалить Тип встречи.
+   *
+   * Действие Владельца: гости больше не записываются на этот формат.
+   * 404, если тип не найден.
+   */
+  @delete
+  @route("/event-types/{id}")
+  delete(@path id: string): void | ApiError;
 }

@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { EventTypesListData, EventTypesListResponses } from './types.gen';
+import type { EventTypesCreateData, EventTypesCreateResponses, EventTypesDeleteData, EventTypesDeleteResponses, EventTypesListData, EventTypesListResponses, EventTypesUpdateData, EventTypesUpdateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -24,3 +24,40 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * Доступен и Владельцу, и Гостю: гость по нему выбирает формат звонка.
  */
 export const eventTypesList = <ThrowOnError extends boolean = false>(options?: Options<EventTypesListData, ThrowOnError>): RequestResult<EventTypesListResponses, unknown, ThrowOnError> => (options?.client ?? client).get<EventTypesListResponses, unknown, ThrowOnError>({ url: '/api/event-types', ...options });
+
+/**
+ * Создать Тип встречи.
+ *
+ * Действие Владельца: задать новый формат звонка.
+ */
+export const eventTypesCreate = <ThrowOnError extends boolean = false>(options: Options<EventTypesCreateData, ThrowOnError>): RequestResult<EventTypesCreateResponses, unknown, ThrowOnError> => (options.client ?? client).post<EventTypesCreateResponses, unknown, ThrowOnError>({
+    url: '/api/event-types',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Удалить Тип встречи.
+ *
+ * Действие Владельца: гости больше не записываются на этот формат.
+ * 404, если тип не найден.
+ */
+export const eventTypesDelete = <ThrowOnError extends boolean = false>(options: Options<EventTypesDeleteData, ThrowOnError>): RequestResult<EventTypesDeleteResponses, unknown, ThrowOnError> => (options.client ?? client).delete<EventTypesDeleteResponses, unknown, ThrowOnError>({ url: '/api/event-types/{id}', ...options });
+
+/**
+ * Изменить Тип встречи.
+ *
+ * Действие Владельца: поправить название, описание или длительность
+ * без пересоздания. 404, если тип не найден.
+ */
+export const eventTypesUpdate = <ThrowOnError extends boolean = false>(options: Options<EventTypesUpdateData, ThrowOnError>): RequestResult<EventTypesUpdateResponses, unknown, ThrowOnError> => (options.client ?? client).put<EventTypesUpdateResponses, unknown, ThrowOnError>({
+    url: '/api/event-types/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

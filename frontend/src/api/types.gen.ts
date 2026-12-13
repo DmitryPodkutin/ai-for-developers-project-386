@@ -5,6 +5,16 @@ export type ClientOptions = {
 };
 
 /**
+ * Понятная ошибка API: что не так и почему.
+ */
+export type ApiError = {
+    /**
+     * Сообщение об ошибке для человека.
+     */
+    message: string;
+};
+
+/**
  * Тип встречи — шаблон звонка, который задаёт Владелец:
  * название, описание и длительность в минутах.
  */
@@ -26,6 +36,29 @@ export type EventType = {
      */
     durationMinutes: number;
 };
+
+/**
+ * Данные для создания Типа встречи.
+ */
+export type EventTypeCreate = {
+    /**
+     * Название типа встречи. Обязательное, непустое.
+     */
+    title: string;
+    /**
+     * Описание типа встречи.
+     */
+    description: string;
+    /**
+     * Длительность встречи этого типа в минутах. Целое, не меньше минуты.
+     */
+    durationMinutes: number;
+};
+
+/**
+ * Данные для изменения Типа встречи.
+ */
+export type EventTypeUpdate = EventTypeCreate;
 
 /**
  * Тип встречи — шаблон звонка, который задаёт Владелец:
@@ -61,3 +94,59 @@ export type EventTypesListResponses = {
 };
 
 export type EventTypesListResponse = EventTypesListResponses[keyof EventTypesListResponses];
+
+export type EventTypesCreateData = {
+    body: EventTypeCreate;
+    path?: never;
+    query?: never;
+    url: '/api/event-types';
+};
+
+export type EventTypesCreateResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: EventType;
+};
+
+export type EventTypesCreateResponse = EventTypesCreateResponses[keyof EventTypesCreateResponses];
+
+export type EventTypesDeleteData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/event-types/{id}';
+};
+
+export type EventTypesDeleteResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: ApiError;
+    /**
+     * There is no content to send for this request, but the headers may be useful.
+     */
+    204: void;
+};
+
+export type EventTypesDeleteResponse = EventTypesDeleteResponses[keyof EventTypesDeleteResponses];
+
+export type EventTypesUpdateData = {
+    body: EventTypeCreate;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/event-types/{id}';
+};
+
+export type EventTypesUpdateResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: EventType | ApiError;
+};
+
+export type EventTypesUpdateResponse = EventTypesUpdateResponses[keyof EventTypesUpdateResponses];
