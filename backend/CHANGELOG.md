@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/DmitryPodkutin/ai-for-developers-project-386/compare/backend-v0.2.0...backend-v0.3.0) (2026-12-13)
+
+
+### Features
+
+* Docker-образ и прод-раздача фронтенда из бекенда ([3fb0574](https://github.com/DmitryPodkutin/ai-for-developers-project-386/commit/3fb0574511bf76de724530016fa65066b9256d12))
+* Docker-образ, e2e-тесты и деплой на Render ([8de7dda](https://github.com/DmitryPodkutin/ai-for-developers-project-386/commit/8de7dda7db2ffb3af558ab8be2a168a01c926952))
+
 ## [0.2.0](https://github.com/DmitryPodkutin/ai-for-developers-project-386/compare/backend-v0.1.0...backend-v0.2.0) (2026-12-13)
 
 
